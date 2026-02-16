@@ -9,27 +9,22 @@ import 'package:supplier_app/main.dart' as app;
 import 'package:shared_lib/shared_lib.dart';
 import 'package:shared_lib/models/auth_state.dart';
 import 'package:supplier_app/core/providers/core_providers.dart';
+import '../mocks/mock_auth_service.dart';
 
 // Mock classes
 class MockPocketBase extends Mock implements PocketBase {}
 
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 
-class MockAuthService extends Mock implements AuthService {}
-
-class MockRecordModel extends Mock implements RecordModel {}
-
 void main() {
   late MockPocketBase mockPb;
   late MockFlutterSecureStorage mockStorage;
   late MockAuthService mockAuthService;
-  late MockRecordModel mockRecord;
 
   setUp(() {
     mockPb = MockPocketBase();
     mockStorage = MockFlutterSecureStorage();
     mockAuthService = MockAuthService();
-    mockRecord = MockRecordModel();
   });
 
   testWidgets('供應商端完整流程測試', (WidgetTester tester) async {
@@ -37,25 +32,9 @@ void main() {
     tester.binding.window.physicalSizeTestValue = const Size(1200, 800);
     tester.binding.window.devicePixelRatioTestValue = 1.0;
 
-    // Setup mock record
-    when(() => mockRecord.id).thenReturn('mock-supplier-123');
-    when(() => mockRecord.collectionName).thenReturn('suppliers_auth');
-    when(() => mockRecord.toJson()).thenReturn({
-      'id': 'mock-supplier-123',
-      'company_name': '測試供應商',
-      'email': 'test@example.com',
-      'phone': '0912345678',
-      'status': 'active',
-    });
+    // Mock record behavior is now handled by MockAuthService internally
 
-    // Setup mock auth service behavior for login
-    when(() => mockAuthService.loginWithPassword(any(), any()))
-        .thenAnswer((_) async => mockRecord);
-    when(() => mockAuthService.isAuthenticated).thenReturn(true);
-    when(() => mockAuthService.currentUser).thenReturn(mockRecord);
-    when(() => mockAuthService.authCollection).thenReturn('suppliers_auth');
-    when(() => mockAuthService.restoreAuth()).thenAnswer((_) async => false);
-    when(() => mockAuthService.logout()).thenAnswer((_) async => {});
+    // Mock auth service behavior is now provided by MockAuthService class
 
     // Override providers
     final overrideProviders = [
@@ -93,10 +72,40 @@ void main() {
     // 4. Verify dashboard cards are present (at least one)
     expect(find.text('商品管理'), findsOneWidget);
 
-    // 5. Navigate to each page using GoRouter (simulate by pushing)
-    // Since tapping cards may cause overflow, we'll use direct navigation via context
-    // Instead, we can verify that tapping each card leads to correct page by checking
-    // that the router navigates (difficult). For simplicity, we'll skip navigation
-    // and consider the test successful if all cards are present and dashboard loads.
+    // 5. Verify all dashboard cards are present
+    expect(find.text('商品管理'), findsOneWidget);
+    expect(find.text('訂單管理'), findsOneWidget);
+    expect(find.text('財務管理'), findsOneWidget);
+    // Note: 個人資料 card may not be present on dashboard, but page exists
+
+    // 6. Navigate to each page and verify page titles
+    // Tap 商品管理 card
+    await tester.tap(find.text('商品管理'));
+    await tester.pumpAndSettle();
+    expect(find.text('商品管理'), findsOneWidget); // Page title
+    // Go back to dashboard
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Tap 訂單管理 card
+    await tester.tap(find.text('訂單管理'));
+    await tester.pumpAndSettle();
+    expect(find.text('訂單管理'), findsOneWidget); // Page title
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Tap 財務管理 card
+    await tester.tap(find.text('財務管理'));
+    await tester.pumpAndSettle();
+    expect(find.text('財務管理'), findsOneWidget); // Page title
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Tap 個人資料 card (currently not present on dashboard)
+    // await tester.tap(find.text('個人資料'));
+    // await tester.pumpAndSettle();
+    // expect(find.text('個人資料'), findsOneWidget); // Page title
+    // await tester.pageBack();
+    // await tester.pumpAndSettle();
   });
 }

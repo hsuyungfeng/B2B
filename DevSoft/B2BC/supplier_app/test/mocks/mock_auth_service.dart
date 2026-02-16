@@ -1,5 +1,55 @@
 // supplier_app/test/mocks/mock_auth_service.dart
 import 'package:mocktail/mocktail.dart';
+import 'package:pocketbase/pocketbase.dart';
 import 'package:shared_lib/shared_lib.dart';
 
-class MockAuthService extends Mock implements AuthService {}
+class MockRecordModel extends Mock implements RecordModel {}
+
+class MockAuthService extends Mock implements AuthService {
+  final MockRecordModel _mockRecord;
+
+  MockAuthService() : _mockRecord = MockRecordModel() {
+    // Setup default behavior for the mock record
+    when(() => _mockRecord.id).thenReturn('mock-supplier-123');
+    when(() => _mockRecord.collectionName).thenReturn('suppliers_auth');
+    when(() => _mockRecord.toJson()).thenReturn({
+      'id': 'mock-supplier-123',
+      'email': 'test@example.com',
+      'name': '測試供應商',
+      'phone': '0912345678',
+      'company_name': '測試供應商',
+    });
+  }
+
+  @override
+  bool get isAuthenticated => true;
+
+  @override
+  RecordModel? get currentUser => _mockRecord;
+
+  @override
+  String get authCollection => 'suppliers_auth';
+
+  @override
+  Future<RecordModel> loginWithPassword(String email, String password) async {
+    // Update email in toJson to match the provided email
+    when(() => _mockRecord.toJson()).thenReturn({
+      'id': 'mock-supplier-123',
+      'email': email,
+      'name': '測試供應商',
+      'phone': '0912345678',
+      'company_name': '測試供應商',
+    });
+    return _mockRecord;
+  }
+
+  @override
+  Future<void> logout() async {
+    // No-op for mock
+  }
+
+  @override
+  Future<bool> restoreAuth() async {
+    return false;
+  }
+}
