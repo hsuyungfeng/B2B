@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -43,6 +44,15 @@ class DashboardPage extends ConsumerWidget {
                     subtitle: const Text('10分鐘前'),
                     trailing: const Chip(label: Text('5')),
                     onTap: () {},
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.business),
+                    title: const Text('供應商管理'),
+                    subtitle: const Text('管理供應商資料'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      GoRouter.of(context).push('/admin/suppliers');
+                    },
                   ),
                   // 更多列表項目...
                 ],
