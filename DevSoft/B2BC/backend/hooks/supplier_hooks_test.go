@@ -1,11 +1,17 @@
 package hooks
 
 import (
+	"math"
 	"testing"
 	"time"
 
 	"github.com/pocketbase/pocketbase/tests"
 )
+
+func almostEqual(a, b float64) bool {
+	const tolerance = 0.0001
+	return math.Abs(a-b) <= tolerance
+}
 
 func TestCalculateB2BFinalPrice(t *testing.T) {
 	tests := []struct {
@@ -54,31 +60,12 @@ func TestCalculateB2BFinalPrice(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			// 由於 calculateB2BFinalPrice 是私有函數，我們需要通過導出的函數間接測試
-			// 但我們可以直接複製邏輯進行測試
-			result := calculateB2BFinalPriceHelper(tc.tiers, tc.totalOrdered)
-			if result != tc.expected {
+			result := calculateB2BFinalPrice(tc.tiers, tc.totalOrdered)
+			if !almostEqual(result, tc.expected) {
 				t.Errorf("calculateB2BFinalPrice(%v, %d) = %.2f; 期望 %.2f", tc.tiers, tc.totalOrdered, result, tc.expected)
 			}
 		})
 	}
-}
-
-// calculateB2BFinalPriceHelper 複製 supplier_hooks.go 中的邏輯
-func calculateB2BFinalPriceHelper(tiers []PriceTier, totalOrdered int) float64 {
-	// 排序：數量由大到小
-	for _, tier := range tiers {
-		if totalOrdered >= tier.MinQuantity {
-			return tier.TierPrice
-		}
-	}
-
-	// 未達任何門檻，取最高價（第一個階梯）
-	if len(tiers) > 0 {
-		return tiers[0].TierPrice
-	}
-
-	return 0
 }
 
 func TestProcessB2BOrderRefund(t *testing.T) {
@@ -119,7 +106,7 @@ func TestProcessB2BOrderRefund(t *testing.T) {
 			if diff > 0 {
 				refund = diff * float64(tc.quantity)
 			}
-			if refund != tc.expectedRefund {
+			if !almostEqual(refund, tc.expectedRefund) {
 				t.Errorf("退款計算錯誤: 訂單價 %.2f, 成交價 %.2f, 數量 %d, 計算退款 %.2f, 期望 %.2f",
 					tc.orderPrice, tc.finalPrice, tc.quantity, refund, tc.expectedRefund)
 			}
@@ -158,7 +145,7 @@ func TestFeeCalculation(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			fee := tc.orderTotal * tc.feeRate
-			if fee != tc.expected {
+			if !almostEqual(fee, tc.expected) {
 				t.Errorf("服務費計算錯誤: 訂單總額 %.2f * 費率 %.3f = %.2f, 期望 %.2f",
 					tc.orderTotal, tc.feeRate, fee, tc.expected)
 			}
