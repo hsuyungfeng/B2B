@@ -6,7 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supplier_app/main.dart' as app;
-import 'package:shared_lib/shared_lib.dart';
+
 import 'package:supplier_app/core/providers/core_providers.dart';
 import '../mocks/mock_auth_service.dart';
 

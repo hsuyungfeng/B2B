@@ -15,6 +15,7 @@ class MockRecordModel extends Mock implements RecordModel {
         'name': '測試供應商',
         'phone': '0912345678',
         'company_name': '測試供應商',
+        'avatar': '',
         'created': '2024-01-01T10:00:00.000Z',
         'updated': '2024-01-01T10:00:00.000Z',
       };
@@ -57,6 +58,7 @@ class MockAuthService extends Mock implements AuthService {
       'name': '測試供應商',
       'phone': '0912345678',
       'company_name': '測試供應商',
+      'avatar': '',
     });
   }
 
@@ -79,6 +81,7 @@ class MockAuthService extends Mock implements AuthService {
         'name': '測試供應商',
         'phone': '0912345678',
         'company_name': '測試供應商',
+        'avatar': '',
         'created': '2024-01-01T10:00:00.000Z',
         'updated': '2024-01-01T10:00:00.000Z',
       };

@@ -54,6 +54,33 @@ class DashboardPage extends ConsumerWidget {
                       GoRouter.of(context).push('/admin/suppliers');
                     },
                   ),
+                  ListTile(
+                    leading: const Icon(Icons.group),
+                    title: const Text('團購主管理'),
+                    subtitle: const Text('管理團購主資料'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      GoRouter.of(context).push('/admin/leaders');
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.people),
+                    title: const Text('消費者管理'),
+                    subtitle: const Text('管理消費者資料'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      GoRouter.of(context).push('/admin/consumers');
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.receipt),
+                    title: const Text('帳單管理'),
+                    subtitle: const Text('管理平台使用費帳單'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      GoRouter.of(context).push('/admin/billing');
+                    },
+                  ),
                   // 更多列表項目...
                 ],
               ),

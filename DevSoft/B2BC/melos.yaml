@@ -1,0 +1,20 @@
+name: gemin
+packages:
+  - shared_lib
+  - supplier_app
+  - leader_app
+  - consumer_app
+  - admin_panel
+scripts:
+  analyze:
+    run: flutter analyze
+    exec:
+      concurrency: 5
+  test:
+    run: flutter test
+    exec:
+      concurrency: 5
+  build:web:
+    run: flutter build web
+    exec:
+      concurrency: 3

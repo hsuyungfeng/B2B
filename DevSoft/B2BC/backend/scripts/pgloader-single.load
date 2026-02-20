@@ -1,0 +1,23 @@
+LOAD DATABASE
+    FROM sqlite:///tmp/data.db
+    INTO postgresql://gemin:password@postgres-test:5432/gemin
+
+WITH include no drop, create tables, create indexes, reset sequences,
+     foreign keys,
+     batch rows = 1000,
+     batch concurrency = 1,
+     multiple readers per thread,
+     rows per range = 50000,
+     prefetch rows = 50000
+
+SET maintenance_work_mem to '128MB',
+    work_mem to '12MB',
+    search_path to 'public'
+
+CAST type text to text drop not null,
+     type varchar to varchar drop not null,
+     type boolean to boolean using tinyint-to-boolean,
+     type json to json using json-to-jsonb;
+
+-- 只遷移 _migrations 表格
+INCLUDING ONLY TABLE NAMES MATCHING '_migrations';

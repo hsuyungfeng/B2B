@@ -4,10 +4,14 @@ import 'package:shared_lib/services/pb_service.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:admin_panel/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:admin_panel/features/suppliers/presentation/pages/suppliers_page.dart';
+import 'package:admin_panel/features/leaders/presentation/pages/leaders_page.dart';
+import 'package:admin_panel/features/consumers/presentation/pages/consumers_page.dart';
+import 'package:admin_panel/features/billing/presentation/pages/billing_page.dart';
+import 'package:admin_panel/features/reports/presentation/pages/reports_page.dart';
 
 // PocketBase 實例
 final pbProvider = Provider<PocketBase>((ref) {
-  return PocketBase('http://localhost:8090');
+  return PocketBase('http://localhost:8091');
 });
 
 // PbService
@@ -27,6 +31,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin/suppliers',
         builder: (context, state) => const SuppliersPage(),
+      ),
+      GoRoute(
+        path: '/admin/leaders',
+        builder: (context, state) => const LeadersPage(),
+      ),
+      GoRoute(
+        path: '/admin/consumers',
+        builder: (context, state) => const ConsumersPage(),
+      ),
+      GoRoute(
+        path: '/admin/billing',
+        builder: (context, state) => const BillingPage(),
+      ),
+      GoRoute(
+        path: '/admin/reports',
+        builder: (context, state) => const ReportsPage(),
       ),
     ],
   );
