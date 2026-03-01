@@ -179,7 +179,7 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
               title="進行中團購"
               value={metrics?.totalActive || 0}
               prefix={<ShoppingOutlined />}
-              valueStyle={{ color: '#3b82f6' }}
+              styles={{ content: { color: '#3b82f6' } }}
             />
             <Text type="secondary">活躍中的團購活動</Text>
           </Card>
@@ -190,7 +190,7 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
               title="已完成團購"
               value={metrics?.totalCompleted || 0}
               prefix={<CheckCircleOutlined />}
-              valueStyle={{ color: '#10b981' }}
+              styles={{ content: { color: '#10b981' } }}
             />
             <Text type="secondary">成功完成的團購活動</Text>
           </Card>
@@ -202,7 +202,7 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
               value={metrics?.totalRevenue || 0}
               prefix={<DollarOutlined />}
               suffix="NT$"
-              valueStyle={{ color: '#f59e0b' }}
+              styles={{ content: { color: '#f59e0b' } }}
             />
             <Text type="secondary">所有團購活動總營收</Text>
           </Card>
@@ -214,7 +214,7 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
               value={metrics?.avgProgress || 0}
               prefix={<LineChartOutlined />}
               suffix="%"
-              valueStyle={{ color: '#8b5cf6' }}
+              styles={{ content: { color: '#8b5cf6' } }}
             />
             <Text type="secondary">所有團購平均進度</Text>
           </Card>
@@ -284,9 +284,8 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
                           </div>
                           <Progress 
                             percent={item.progress} 
-                            size="small" 
+                            size={6}
                             strokeColor={rankColors[index]}
-                            strokeWidth={6}
                           />
                         </div>
                         
