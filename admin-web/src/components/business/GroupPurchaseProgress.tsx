@@ -9,15 +9,13 @@ import {
   Statistic, 
   Typography, 
   Space, 
-  Button,
-  Tooltip
+  Button
 } from 'antd';
 import { 
   ShoppingOutlined, 
   CheckCircleOutlined, 
   DollarOutlined, 
   LineChartOutlined,
-  FireOutlined,
   CalendarOutlined,
   TeamOutlined,
   TrophyOutlined,
@@ -38,10 +36,6 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
   const [metrics, setMetrics] = useState<ProgressMetrics | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = () => {
     setLoading(true);
     setTimeout(() => {
@@ -52,6 +46,13 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
       setLoading(false);
     }, 500);
   };
+
+  useEffect(() => {
+    const initializeData = () => {
+      loadData();
+    };
+    initializeData();
+  }, []);
 
   const columns = [
     {
@@ -220,26 +221,108 @@ const GroupPurchaseProgressComponent: React.FC<GroupPurchaseProgressProps> = ({ 
         </Col>
       </Row>
 
-      {/* 進度明細表格 */}
-      <Card 
-        className="progress-table-card"
-        title={
-          <Space>
-            <CalendarOutlined />
-            <span>團購進度明細</span>
-          </Space>
-        }
-        loading={loading}
-      >
-        <Table
-          dataSource={data}
-          columns={columns}
-          rowKey="id"
-          pagination={{ pageSize: 5 }}
-          size="middle"
-          scroll={{ x: 800 }}
-        />
-      </Card>
+      {/* 兩列布局：進度明細表格 + 表現最佳團購卡片 */}
+      <Row gutter={[16, 16]}>
+        {/* 左列：進度明細表格 (2/3) */}
+        <Col xs={24} lg={16}>
+          <Card 
+            className="progress-table-card"
+            title={
+              <Space>
+                <CalendarOutlined />
+                <span>團購進度明細</span>
+              </Space>
+            }
+            loading={loading}
+          >
+            <Table
+              dataSource={data}
+              columns={columns}
+              rowKey="id"
+              pagination={{ pageSize: 5 }}
+              size="middle"
+              scroll={{ x: 800 }}
+            />
+          </Card>
+        </Col>
+
+        {/* 右列：表現最佳團購卡片 (1/3) */}
+        <Col xs={24} lg={8}>
+          <Card 
+            className="top-performing-card"
+            title={
+              <Space>
+                <TrophyOutlined />
+                <span>表現最佳團購</span>
+              </Space>
+            }
+            loading={loading}
+          >
+            {metrics?.topPerforming && metrics.topPerforming.length > 0 ? (
+              <div className="top-performing-list">
+                {metrics.topPerforming.map((item, index) => {
+                  const rankColors = ['#f59e0b', '#94a3b8', '#d97706'];
+                  const rankIcons = ['🥇', '🥈', '🥉'];
+                  
+                  return (
+                    <div key={item.id} className="top-performing-item">
+                      <div className="rank-badge" style={{ backgroundColor: rankColors[index] }}>
+                        <span className="rank-icon">{rankIcons[index]}</span>
+                        <span className="rank-number">第{index + 1}名</span>
+                      </div>
+                      
+                      <div className="item-content">
+                        <div className="item-header">
+                          <Text strong className="product-name">{item.productName}</Text>
+                          <Text type="secondary" className="supplier">{item.supplier}</Text>
+                        </div>
+                        
+                        <div className="progress-section">
+                          <div className="progress-info">
+                            <Text type="secondary">進度</Text>
+                            <Text strong>{item.progress}%</Text>
+                          </div>
+                          <Progress 
+                            percent={item.progress} 
+                            size="small" 
+                            strokeColor={rankColors[index]}
+                            strokeWidth={6}
+                          />
+                        </div>
+                        
+                        <Row gutter={8} className="stats-row">
+                          <Col span={12}>
+                            <div className="stat-item">
+                              <TeamOutlined className="stat-icon" />
+                              <div>
+                                <Text type="secondary" className="stat-label">參與人數</Text>
+                                <Text strong className="stat-value">{item.participants.toLocaleString()}</Text>
+                              </div>
+                            </div>
+                          </Col>
+                          <Col span={12}>
+                            <div className="stat-item">
+                              <DollarOutlined className="stat-icon" />
+                              <div>
+                                <Text type="secondary" className="stat-label">營收</Text>
+                                <Text strong className="stat-value">NT${item.revenue.toLocaleString()}</Text>
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="no-data">
+                <Text type="secondary">暫無表現最佳團購數據</Text>
+              </div>
+            )}
+          </Card>
+        </Col>
+      </Row>
     </div>
   );
 };

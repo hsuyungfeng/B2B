@@ -117,6 +117,148 @@
   background: rgba(139, 92, 246, 0.1);
 }
 
+/* 表現最佳團購卡片樣式 */
+.top-performing-card {
+  background: var(--dark-bg-primary);
+  border: 1px solid var(--dark-border);
+  border-radius: 12px;
+  height: 100%;
+  animation: fadeInUp 0.5s ease-out 0.2s;
+  animation-fill-mode: both;
+}
+
+.top-performing-card .ant-card-head {
+  border-bottom: 1px solid var(--dark-border);
+  background: var(--dark-bg-secondary);
+}
+
+.top-performing-card .ant-card-head-title {
+  color: var(--dark-text-primary);
+  font-weight: 600;
+}
+
+.top-performing-card .ant-card-body {
+  padding: 16px;
+}
+
+.top-performing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top-performing-item {
+  background: var(--dark-bg-secondary);
+  border: 1px solid var(--dark-border);
+  border-radius: 8px;
+  padding: 12px;
+  transition: all 0.3s ease;
+  display: flex;
+  gap: 12px;
+}
+
+.top-performing-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-color: var(--primary-color);
+}
+
+.rank-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  min-width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+}
+
+.rank-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.rank-number {
+  font-size: 12px;
+}
+
+.item-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.product-name {
+  color: var(--dark-text-primary);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.supplier {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-info .ant-typography {
+  font-size: 12px;
+}
+
+.stats-row {
+  margin-top: 4px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-icon {
+  color: var(--dark-text-secondary);
+  font-size: 14px;
+}
+
+.stat-label {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.stat-value {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--dark-text-primary);
+}
+
+.no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--dark-text-secondary);
+}
+
 /* 動畫效果 */
 @keyframes fadeInUp {
   from {
@@ -140,4 +282,29 @@
 .progress-table-card {
   animation: fadeInUp 0.5s ease-out 0.1s;
   animation-fill-mode: both;
+}
+
+/* 響應式調整 */
+@media (max-width: 992px) {
+  .top-performing-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .rank-badge {
+    flex-direction: row;
+    width: auto;
+    height: auto;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  
+  .rank-icon {
+    margin-bottom: 0;
+    font-size: 16px;
+  }
+  
+  .rank-number {
+    font-size: 11px;
+  }
 }
