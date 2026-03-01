@@ -1,5 +1,0 @@
-LOAD DATABASE
-    FROM sqlite:///tmp/data.db
-    INTO postgresql://gemin:password@postgres-test:5432/gemin
-
-WITH create tables, create indexes, reset sequences, foreign keys;
