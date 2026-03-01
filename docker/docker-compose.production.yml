@@ -1,0 +1,223 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 資料庫 (生產環境)
+  postgres:
+    image: postgres:15-alpine
+    container_name: b2bc-postgres-prod
+    environment:
+      POSTGRES_DB: b2bc_production
+      POSTGRES_USER: b2bc_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/production:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U b2bc_admin -d b2bc_production"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Redis 快取 (生產環境)
+  redis:
+    image: redis:7-alpine
+    container_name: b2bc-redis-prod
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API 伺服器 (生產環境)
+  api-server:
+    build:
+      context: ./api-server
+      dockerfile: Dockerfile.production
+    container_name: b2bc-api-prod
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: b2bc_production
+      DB_USER: b2bc_admin
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: 24h
+      API_PORT: 3000
+      LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # 管理後台 (生產環境)
+  admin-web:
+    build:
+      context: ./admin-web
+      dockerfile: Dockerfile.production
+    container_name: b2bc-admin-prod
+    environment:
+      REACT_APP_API_URL: http://localhost:3000
+      REACT_APP_ENV: production
+    ports:
+      - "80:80"
+    depends_on:
+      - api-server
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # 監控系統 - Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: b2bc-prometheus-prod
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # 監控系統 - Alertmanager
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: b2bc-alertmanager-prod
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - alertmanager_data:/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    ports:
+      - "9093:9093"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # 監控系統 - Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: b2bc-grafana-prod
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards
+    ports:
+      - "3001:3000"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # Node Exporter (系統監控)
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: b2bc-node-exporter-prod
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    ports:
+      - "9100:9100"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # cAdvisor (容器監控)
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: b2bc-cadvisor-prod
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # Redis Exporter
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    container_name: b2bc-redis-exporter-prod
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "9121:9121"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+  # PostgreSQL Exporter
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: b2bc-postgres-exporter-prod
+    environment:
+      DATA_SOURCE_NAME: "postgresql://b2bc_admin:${DB_PASSWORD}@postgres:5432/b2bc_production?sslmode=disable"
+    ports:
+      - "9187:9187"
+    networks:
+      - b2bc-network
+    restart: unless-stopped
+
+networks:
+  b2bc-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  alertmanager_data:
+  grafana_data:
