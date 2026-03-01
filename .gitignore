@@ -136,11 +136,20 @@ ClaudePlan.md
 DailyDevprocess.md
 test_supplier_integration.md
 
-# Test directories
+# Test directories and files
 test-logs/
 test-data/
 performance-tests/
 monitoring-test/
+*.test.log
+*.test.tmp
+*.test.temp
+test-*.json
+test-*.txt
+test-*.csv
+test-*.sql
+test-results/
+test-coverage/
 
 # System files
 *.pid
