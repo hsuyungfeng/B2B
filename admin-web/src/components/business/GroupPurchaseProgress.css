@@ -1,0 +1,24 @@
+.group-purchase-progress {
+  width: 100%;
+}
+
+/* 暗色主題變量 */
+:root {
+  --dark-bg-primary: #1e293b;
+  --dark-bg-secondary: #334155;
+  --dark-border: #475569;
+  --dark-text-primary: #f1f5f9;
+  --dark-text-secondary: #94a3b8;
+  --primary-color: #8b5cf6;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --info-color: #3b82f6;
+}
+
+/* 響應式設計 */
+@media (max-width: 768px) {
+  .group-purchase-progress {
+    padding: 12px;
+  }
+}
