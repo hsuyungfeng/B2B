@@ -85,6 +85,10 @@ backend/data/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.production
+.env.production.secure
+!*.env.example
+!*.env.production.template
 
 # Test coverage
 coverage/
