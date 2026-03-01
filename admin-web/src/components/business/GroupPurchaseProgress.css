@@ -22,3 +22,122 @@
     padding: 12px;
   }
 }
+
+/* 組件樣式 */
+.section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--dark-border);
+}
+
+.section-header .ant-typography {
+  color: var(--dark-text-primary);
+  margin-right: 16px;
+}
+
+.section-header .ant-typography-secondary {
+  color: var(--dark-text-secondary);
+  margin-right: auto;
+}
+
+/* 統計卡片樣式 */
+.stat-card {
+  background: linear-gradient(135deg, var(--dark-bg-primary) 0%, var(--dark-bg-secondary) 100%);
+  border: 1px solid var(--dark-border);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-color: var(--primary-color);
+}
+
+.stat-card .ant-statistic-title {
+  color: var(--dark-text-secondary);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.stat-card .ant-statistic-content {
+  color: var(--dark-text-primary);
+}
+
+.stat-card .ant-statistic-content-value {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-card .ant-typography-secondary {
+  color: var(--dark-text-secondary);
+  font-size: 12px;
+  margin-top: 8px;
+  display: block;
+}
+
+/* 表格卡片樣式 */
+.progress-table-card {
+  background: var(--dark-bg-primary);
+  border: 1px solid var(--dark-border);
+  border-radius: 12px;
+  margin-top: 16px;
+}
+
+.progress-table-card .ant-card-head {
+  border-bottom: 1px solid var(--dark-border);
+  background: var(--dark-bg-secondary);
+}
+
+.progress-table-card .ant-card-head-title {
+  color: var(--dark-text-primary);
+  font-weight: 600;
+}
+
+.progress-table-card .ant-table {
+  background: transparent;
+}
+
+.progress-table-card .ant-table-thead > tr > th {
+  background: var(--dark-bg-secondary);
+  color: var(--dark-text-primary);
+  border-bottom: 1px solid var(--dark-border);
+  font-weight: 600;
+}
+
+.progress-table-card .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--dark-border);
+  color: var(--dark-text-primary);
+}
+
+.progress-table-card .ant-table-tbody > tr:hover > td {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* 動畫效果 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.group-purchase-progress {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.stat-card {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.progress-table-card {
+  animation: fadeInUp 0.5s ease-out 0.1s;
+  animation-fill-mode: both;
+}
