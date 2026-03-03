@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Row, Col, Typography, Button, Tag, Input, Select, Rate } from 'antd';
+import { Card, Row, Col, Typography, Button, Tag, Input, Select, Rate, message } from 'antd';
 import { 
   ShoppingCartOutlined, 
   HeartOutlined, 
@@ -10,11 +10,19 @@ import {
   ShopOutlined,
   TagOutlined,
   ShoppingOutlined,
+  ClockCircleOutlined,
 } from '@ant-design/icons';
+import ProductDetailModal from '../../components/product/ProductDetailModal';
 
 
 const { Title, Text } = Typography;
 const { Search } = Input;
+
+interface PriceTier {
+  minQuantity: number;
+  tierPrice: number;
+  discount: number;
+}
 
 interface Product {
   id: string;
@@ -32,6 +40,14 @@ interface Product {
   stock: number;
   isNew?: boolean;
   isHot?: boolean;
+  // 集購相關字段
+  groupPurchaseTotal: number;
+  groupPurchaseGoal: number;
+  groupPurchaseProgress: number;
+  groupPurchaseParticipants: number;
+  priceTiers: PriceTier[];
+  timeRemaining: string;
+  timeEnd: string;
 }
 
 const categories = [
@@ -59,6 +75,8 @@ const suppliers = [
 ];
 
 export default function ConsumerPage() {
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
   const [products, setProducts] = useState<Product[]>([
     {
       id: '1',
@@ -75,6 +93,17 @@ export default function ConsumerPage() {
       supplier: '台灣茶業公司',
       stock: 70,
       isHot: true,
+      groupPurchaseTotal: 85,
+      groupPurchaseGoal: 100,
+      groupPurchaseProgress: 85,
+      groupPurchaseParticipants: 42,
+      priceTiers: [
+        { minQuantity: 50, tierPrice: 1200, discount: 20 },
+        { minQuantity: 80, tierPrice: 1100, discount: 27 },
+        { minQuantity: 100, tierPrice: 1000, discount: 33 },
+      ],
+      timeRemaining: '3天12小時',
+      timeEnd: '2026-03-10T23:59:59',
     },
     {
       id: '2',
@@ -91,6 +120,17 @@ export default function ConsumerPage() {
       supplier: '有機農場',
       stock: 5,
       isNew: true,
+      groupPurchaseTotal: 120,
+      groupPurchaseGoal: 150,
+      groupPurchaseProgress: 80,
+      groupPurchaseParticipants: 68,
+      priceTiers: [
+        { minQuantity: 50, tierPrice: 800, discount: 20 },
+        { minQuantity: 100, tierPrice: 750, discount: 25 },
+        { minQuantity: 150, tierPrice: 700, discount: 30 },
+      ],
+      timeRemaining: '2天6小時',
+      timeEnd: '2026-03-09T18:00:00',
     },
     {
       id: '3',
@@ -104,6 +144,17 @@ export default function ConsumerPage() {
       tags: ['organic', 'local'],
       supplier: '在地市集',
       stock: 42,
+      groupPurchaseTotal: 65,
+      groupPurchaseGoal: 80,
+      groupPurchaseProgress: 81,
+      groupPurchaseParticipants: 35,
+      priceTiers: [
+        { minQuantity: 30, tierPrice: 450, discount: 10 },
+        { minQuantity: 50, tierPrice: 420, discount: 16 },
+        { minQuantity: 80, tierPrice: 400, discount: 20 },
+      ],
+      timeRemaining: '5天',
+      timeEnd: '2026-03-12T12:00:00',
     },
     {
       id: '4',
@@ -118,6 +169,17 @@ export default function ConsumerPage() {
       supplier: '有機農場',
       stock: 23,
       isHot: true,
+      groupPurchaseTotal: 45,
+      groupPurchaseGoal: 60,
+      groupPurchaseProgress: 75,
+      groupPurchaseParticipants: 28,
+      priceTiers: [
+        { minQuantity: 20, tierPrice: 680, discount: 15 },
+        { minQuantity: 40, tierPrice: 650, discount: 19 },
+        { minQuantity: 60, tierPrice: 620, discount: 23 },
+      ],
+      timeRemaining: '1天18小時',
+      timeEnd: '2026-03-08T10:00:00',
     },
     {
       id: '5',
@@ -134,6 +196,17 @@ export default function ConsumerPage() {
       supplier: '在地市集',
       stock: 18,
       isNew: true,
+      groupPurchaseTotal: 22,
+      groupPurchaseGoal: 30,
+      groupPurchaseProgress: 73,
+      groupPurchaseParticipants: 15,
+      priceTiers: [
+        { minQuantity: 10, tierPrice: 1250, discount: 30 },
+        { minQuantity: 20, tierPrice: 1150, discount: 36 },
+        { minQuantity: 30, tierPrice: 1050, discount: 42 },
+      ],
+      timeRemaining: '4天',
+      timeEnd: '2026-03-11T20:00:00',
     },
     {
       id: '6',
@@ -148,6 +221,17 @@ export default function ConsumerPage() {
       supplier: '有機農場',
       stock: 56,
       isHot: true,
+      groupPurchaseTotal: 95,
+      groupPurchaseGoal: 120,
+      groupPurchaseProgress: 79,
+      groupPurchaseParticipants: 52,
+      priceTiers: [
+        { minQuantity: 50, tierPrice: 320, discount: 20 },
+        { minQuantity: 80, tierPrice: 300, discount: 25 },
+        { minQuantity: 120, tierPrice: 280, discount: 30 },
+      ],
+      timeRemaining: '6天12小時',
+      timeEnd: '2026-03-13T14:00:00',
     },
   ]);
 
@@ -177,9 +261,18 @@ export default function ConsumerPage() {
   };
 
   const handleProductClick = (productId: string) => {
-    console.log('View product details:', productId);
-    // 這裡可以導航到產品詳情頁面
-    // navigate(`/product/${productId}`);
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      setSelectedProduct(product);
+      setModalVisible(true);
+    }
+  };
+
+  const handleInstantOrder = (_productId: string, quantity: number) => {
+    message.success(`已成功下單 ${quantity} 件商品！1小時內可自由撤銷。`);
+    setModalVisible(false);
+    // 這裡可以調用後端 API 進行即時下單
+    // api.orders.createInstantOrder({ productId, quantity });
   };
 
   const handleLoadMoreProducts = () => {
@@ -202,6 +295,17 @@ export default function ConsumerPage() {
           supplier: '有機農場',
           stock: 45,
           isNew: true,
+          groupPurchaseTotal: 38,
+          groupPurchaseGoal: 50,
+          groupPurchaseProgress: 76,
+          groupPurchaseParticipants: 24,
+          priceTiers: [
+            { minQuantity: 20, tierPrice: 450, discount: 18 },
+            { minQuantity: 35, tierPrice: 420, discount: 24 },
+            { minQuantity: 50, tierPrice: 400, discount: 27 },
+          ],
+          timeRemaining: '3天8小時',
+          timeEnd: '2026-03-10T16:00:00',
         },
         {
           id: '8',
@@ -218,6 +322,17 @@ export default function ConsumerPage() {
           supplier: '在地市集',
           stock: 32,
           isHot: true,
+          groupPurchaseTotal: 28,
+          groupPurchaseGoal: 40,
+          groupPurchaseProgress: 70,
+          groupPurchaseParticipants: 18,
+          priceTiers: [
+            { minQuantity: 15, tierPrice: 680, discount: 20 },
+            { minQuantity: 25, tierPrice: 650, discount: 24 },
+            { minQuantity: 40, tierPrice: 620, discount: 27 },
+          ],
+          timeRemaining: '2天',
+          timeEnd: '2026-03-09T00:00:00',
         },
       ];
       setProducts(prev => [...prev, ...newProducts]);
@@ -603,7 +718,7 @@ export default function ConsumerPage() {
                 </div>
 
                 {/* Stock */}
-                <div style={{ marginBottom: 16 }}>
+                <div style={{ marginBottom: 12 }}>
                   <Text type="secondary" style={{ fontSize: 12 }}>
                     庫存: {product.stock} 件
                   </Text>
@@ -621,6 +736,50 @@ export default function ConsumerPage() {
                       background: product.stock > 20 ? '#10b981' : '#f59e0b',
                       borderRadius: 2,
                     }} />
+                  </div>
+                </div>
+
+                {/* Group Purchase Progress */}
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      集購進度
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: 12, fontWeight: 600 }}>
+                      {product.groupPurchaseTotal}/{product.groupPurchaseGoal} 件
+                    </Text>
+                  </div>
+                  <div style={{
+                    width: '100%',
+                    height: 6,
+                    background: '#e2e8f0',
+                    borderRadius: 3,
+                    overflow: 'hidden',
+                    position: 'relative',
+                  }}>
+                    <div style={{
+                      width: `${product.groupPurchaseProgress}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%)',
+                      borderRadius: 3,
+                      transition: 'width 0.3s ease',
+                    }} />
+                  </div>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    marginTop: 4,
+                    fontSize: 11,
+                    color: '#64748b',
+                  }}>
+                    <span>
+                      <FireOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                      {product.groupPurchaseParticipants} 人參與
+                    </span>
+                    <span>
+                      <ClockCircleOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                      {product.timeRemaining}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -792,6 +951,16 @@ export default function ConsumerPage() {
           </Col>
         </Row>
       </Card>
+
+      {/* Product Detail Modal */}
+      {selectedProduct && (
+        <ProductDetailModal
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+          product={selectedProduct}
+          onInstantOrder={handleInstantOrder}
+        />
+      )}
     </div>
   );
 }

@@ -60,7 +60,7 @@ export default function LoginPage() {
         filter: 'blur(60px)',
         animation: 'float 6s ease-in-out infinite reverse',
       }} />
-      
+
       {/* Grid pattern overlay */}
       <div style={{
         position: 'absolute',
@@ -100,8 +100,8 @@ export default function LoginPage() {
           }}>
             <SafetyOutlined style={{ fontSize: 28, color: '#fff' }} />
           </div>
-          <Title level={2} style={{ 
-            margin: 0, 
+          <Title level={2} style={{
+            margin: 0,
             color: '#fff',
             fontWeight: 700,
             letterSpacing: '2px',
@@ -113,19 +113,18 @@ export default function LoginPage() {
           </Text>
         </div>
 
-        <Form 
-          name="login" 
-          onFinish={onFinish} 
+        <Form
+          name="login"
+          onFinish={onFinish}
           size="large"
-          initialValues={{ email: 'admin@b2bc.com', password: 'newpass123' }}
         >
           <Form.Item
             name="email"
             rules={[{ required: true, message: '請輸入 Email' }]}
             style={{ marginBottom: 20 }}
           >
-            <Input 
-              prefix={<UserOutlined style={{ color: '#8b5cf6' }} />} 
+            <Input
+              prefix={<UserOutlined style={{ color: '#8b5cf6' }} />}
               placeholder="Email"
               style={{
                 borderRadius: 12,
@@ -140,8 +139,8 @@ export default function LoginPage() {
             rules={[{ required: true, message: '請輸入密碼' }]}
             style={{ marginBottom: 28 }}
           >
-            <Input.Password 
-              prefix={<LockOutlined style={{ color: '#8b5cf6' }} />} 
+            <Input.Password
+              prefix={<LockOutlined style={{ color: '#8b5cf6' }} />}
               placeholder="密碼"
               style={{
                 borderRadius: 12,
@@ -152,10 +151,10 @@ export default function LoginPage() {
             />
           </Form.Item>
           <Form.Item style={{ marginBottom: 0 }}>
-            <Button 
-              type="primary" 
-              htmlType="submit" 
-              loading={loading} 
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
               block
               style={{
                 height: 48,
@@ -173,18 +172,7 @@ export default function LoginPage() {
           </Form.Item>
         </Form>
 
-        {/* Demo credentials hint */}
-        <div style={{
-          marginTop: 24,
-          padding: '12px 16px',
-          background: 'rgba(139, 92, 246, 0.1)',
-          borderRadius: 12,
-          border: '1px solid rgba(139, 92, 246, 0.2)',
-        }}>
-          <Text style={{ color: '#a78bfa', fontSize: 12, display: 'block', textAlign: 'center' }}>
-            測試帳號：admin@b2bc.com / newpass123
-          </Text>
-        </div>
+
       </Card>
     </div>
   );

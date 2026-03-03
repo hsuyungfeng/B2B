@@ -19,20 +19,40 @@ export class BalanceMonitorService {
   @Cron(CronExpression.EVERY_DAY_AT_9AM)
   async monitorBalances() {
     this.logger.log('開始檢查用戶餘額狀態...');
-    
+
     try {
-      const allBalances = await this.balanceRepository.find({
-        relations: ['user'],
-      });
+      const safetyThreshold = parseFloat(
+        BALANCE_THRESHOLDS.SAFETY_BALANCE_DEFAULT,
+      );
 
       let lowBalanceCount = 0;
-      const safetyThreshold = parseFloat(BALANCE_THRESHOLDS.SAFETY_BALANCE_DEFAULT);
+      let page = 1;
+      const pageSize = 100;
+      let hasMore = true;
 
-      for (const balance of allBalances) {
-        const availableBalance = parseFloat(balance.availableBalance);
-        if (availableBalance < safetyThreshold) {
-          await this.handleLowBalance(balance, safetyThreshold);
-          lowBalanceCount++;
+      while (hasMore) {
+        const allBalances = await this.balanceRepository.find({
+          relations: ['user'],
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        });
+
+        if (allBalances.length === 0) {
+          hasMore = false;
+          break;
+        }
+
+        for (const balance of allBalances) {
+          const availableBalance = parseFloat(balance.availableBalance);
+          if (availableBalance < safetyThreshold) {
+            await this.handleLowBalance(balance, safetyThreshold);
+            lowBalanceCount++;
+          }
+        }
+
+        page++;
+        if (allBalances.length < pageSize) {
+          hasMore = false;
         }
       }
 
@@ -44,8 +64,10 @@ export class BalanceMonitorService {
 
   private async handleLowBalance(balance: PrepaidBalance, threshold: number) {
     const availableBalance = parseFloat(balance.availableBalance);
-    this.logger.warn(`用戶 ${balance.userId} 餘額低於安全閾值: ${availableBalance} < ${threshold}`);
-    
+    this.logger.warn(
+      `用戶 ${balance.userId} 餘額低於安全閾值: ${availableBalance} < ${threshold}`,
+    );
+
     await this.notificationsService.create({
       userId: balance.userId,
       userType: balance.userType,
@@ -56,23 +78,27 @@ export class BalanceMonitorService {
     this.logger.log(`已發送低餘額通知給用戶 ${balance.userId}`);
   }
 
-  async getBalanceAlerts(): Promise<Array<{
-    userId: string, 
-    balance: number, 
-    threshold: number, 
-    status: string
-  }>> {
-    const safetyThreshold = parseFloat(BALANCE_THRESHOLDS.SAFETY_BALANCE_DEFAULT);
+  async getBalanceAlerts(): Promise<
+    Array<{
+      userId: string;
+      balance: number;
+      threshold: number;
+      status: string;
+    }>
+  > {
+    const safetyThreshold = parseFloat(
+      BALANCE_THRESHOLDS.SAFETY_BALANCE_DEFAULT,
+    );
     const allBalances = await this.balanceRepository.find({
       relations: ['user'],
     });
 
-    const lowBalances = allBalances.filter(balance => {
+    const lowBalances = allBalances.filter((balance) => {
       const availableBalance = parseFloat(balance.availableBalance);
       return availableBalance < safetyThreshold;
     });
 
-    return lowBalances.map(balance => {
+    return lowBalances.map((balance) => {
       const availableBalance = parseFloat(balance.availableBalance);
       return {
         userId: balance.userId,
