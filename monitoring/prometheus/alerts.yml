@@ -1,0 +1,92 @@
+groups:
+  - name: b2bc_alerts
+    rules:
+      # 高 CPU 使用率告警
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "高 CPU 使用率"
+          description: "實例 {{ $labels.instance }} 的 CPU 使用率超過 80% (目前值: {{ $value }}%)"
+
+      # 高記憶體使用率告警
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "高記憶體使用率"
+          description: "實例 {{ $labels.instance }} 的記憶體使用率超過 85% (目前值: {{ $value }}%)"
+
+      # 高磁碟使用率告警
+      - alert: HighDiskUsage
+        expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "高磁碟使用率"
+          description: "實例 {{ $labels.instance }} 的磁碟使用率超過 90% (目前值: {{ $value }}%)"
+
+      # API 伺服器離線告警
+      - alert: APIServerDown
+        expr: up{job="api-server"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API 伺服器離線"
+          description: "API 伺服器已離線超過 1 分鐘"
+
+      # 高 API 錯誤率告警
+      - alert: HighAPIErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "高 API 錯誤率"
+          description: "API 錯誤率超過 5% (目前值: {{ $value }}%)"
+
+      # 高 API 延遲告警
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "高 API 延遲"
+          description: "95% 的 API 請求延遲超過 1 秒 (目前值: {{ $value }}秒)"
+
+      # Redis 離線告警
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis 離線"
+          description: "Redis 服務已離線超過 1 分鐘"
+
+      # PostgreSQL 離線告警
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL 離線"
+          description: "PostgreSQL 資料庫已離線超過 1 分鐘"
+
+      # 高資料庫連接數告警
+      - alert: HighDatabaseConnections
+        expr: pg_stat_database_numbackends > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "高資料庫連接數"
+          description: "資料庫連接數超過 50 (目前值: {{ $value }})"
