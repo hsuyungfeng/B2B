@@ -1,0 +1,50 @@
+# 多階段建置：第一階段 - 建置階段
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# 複製 package.json 和 package-lock.json
+COPY package*.json ./
+COPY tsconfig*.json ./
+
+# 安裝依賴
+RUN npm ci --only=production
+
+# 複製原始碼
+COPY . .
+
+# 建置應用程式
+RUN npm run build
+
+# 多階段建置：第二階段 - 執行階段
+FROM node:18-alpine
+
+WORKDIR /app
+
+# 安裝必要的系統工具
+RUN apk add --no-cache curl
+
+# 建立非 root 使用者
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+# 從建置階段複製建置結果和依賴
+COPY --from=builder --chown=nodejs:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=nodejs:nodejs /app/dist ./dist
+COPY --from=builder --chown=nodejs:nodejs /app/package*.json ./
+
+# 複製環境變數檔案 (可選)
+COPY --chown=nodejs:nodejs .env.production .env
+
+# 切換到非 root 使用者
+USER nodejs
+
+# 健康檢查
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:3000/health || exit 1
+
+# 暴露埠號
+EXPOSE 3000
+
+# 啟動命令
+CMD ["node", "dist/main.js"]
